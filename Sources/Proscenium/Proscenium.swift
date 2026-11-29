@@ -1,5 +1,105 @@
-// The Swift Programming Language
-// https://docs.swift.org/swift-book
-public func hello() {
-    print("Hello, world!")
+//
+//  Proscenium.swift
+//  Proscenium
+//
+//  Created by Zack Brown on 29/11/2026.
+//
+
+import AppKit
+import Euclid
+import Metal
+import MetalKit
+
+public protocol ProsceniumEventHandler: AnyObject {}
+
+@MainActor
+public class Proscenium: MTKView, MTKViewDelegate {
+    
+    public let scene = Scene()
+    
+    private let library: MTLLibrary
+    private let queue: MTLCommandQueue
+    private weak var eventHandler: ProsceniumEventHandler?
+    
+    public init(device: MTLDevice,
+                library: MTLLibrary,
+                queue: MTLCommandQueue,
+                eventHandler: ProsceniumEventHandler) {
+        
+        self.library = library
+        self.queue = queue
+        self.eventHandler = eventHandler
+        
+        super.init(frame: .zero,
+                   device: device)
+        
+        delegate = self
+    }
+    
+    @available(*, unavailable)
+    required public init(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+}
+
+public extension Proscenium {
+    
+    func becomeDirty() {
+        
+        guard enableSetNeedsDisplay,
+              !needsDisplay else { return }
+        
+        setNeedsDisplay(bounds)
+    }
+    
+    func hit(_ point: CGPoint) -> Hit {
+            
+        let scale = window?.backingScaleFactor ?? 1.0
+        let viewport = scene.camera.viewport
+        
+        let pixel = SIMD2<Float>(Float(point.x * scale),
+                                 Float(point.y * scale))
+        
+        let ndc = SIMD3<Float>(2.0 * pixel.x / viewport.x - 1.0,
+                               2.0 * pixel.y / viewport.y - 1.0,
+                               0.0)
+        
+        let world = scene.camera.viewProjection.inverse * SIMD4<Float>(ndc, 1.0)
+        
+        return .init(.init(Double(world.x),
+                           0.0,
+                           Double(world.z)),
+                     Double(scene.camera.lattice))
+    }
+}
+
+public extension Proscenium {
+ 
+    func mtkView(_ view: MTKView,
+                 drawableSizeWillChange size: CGSize) {
+        
+        scene.camera.viewport = .init(Float(size.width),
+                                      Float(size.height))
+        
+        becomeDirty()
+    }
+    
+    func draw(in view: MTKView) {
+        
+        guard let buffer = queue.makeCommandBuffer(),
+              let device,
+              let descriptor = view.currentRenderPassDescriptor,
+              let drawable = view.currentDrawable,
+              let encoder = buffer.makeRenderCommandEncoder(descriptor: descriptor) else { return }
+        
+        // MARK: Render Start
+        
+        //
+        
+        // MARK: Render End
+                
+        encoder.endEncoding()
+                
+        buffer.present(drawable)
+                
+        buffer.commit()
+    }
 }

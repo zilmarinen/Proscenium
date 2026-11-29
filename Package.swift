@@ -3,24 +3,13 @@
 
 import PackageDescription
 
-let package = Package(
-    name: "Proscenium",
-    products: [
-        // Products define the executables and libraries a package produces, making them visible to other packages.
-        .library(
-            name: "Proscenium",
-            targets: ["Proscenium"]
-        ),
-    ],
-    targets: [
-        // Targets are the basic building blocks of a package, defining a module or a test suite.
-        // Targets can depend on other targets in this package and products from dependencies.
-        .target(
-            name: "Proscenium",
-            swiftSettings: [
-                .enableUpcomingFeature("ApproachableConcurrency"),
-            ],
-        ),
-
-    ]
-)
+let package = Package(name: "Proscenium",
+                      platforms: [.iOS(.v26),
+                                  .macOS(.v26)],
+                      products: [.library(name: "Proscenium",
+                                          targets: ["Proscenium"])],
+                      dependencies: [.package(url: "https://github.com/zilmarinen/Deltille.git",
+                                              branch: "main")],
+                      targets: [.target(name: "Proscenium",
+                                        dependencies: ["Deltille"],
+                                        swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")])])
