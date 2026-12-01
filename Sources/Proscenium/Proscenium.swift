@@ -6,11 +6,10 @@
 //
 
 import AppKit
+import Deltille
 import Euclid
 import Metal
 import MetalKit
-
-public protocol ProsceniumEventHandler: AnyObject {}
 
 @MainActor
 public class Proscenium: MTKView, MTKViewDelegate {
@@ -19,16 +18,13 @@ public class Proscenium: MTKView, MTKViewDelegate {
     
     private let library: MTLLibrary
     private let queue: MTLCommandQueue
-    private weak var eventHandler: ProsceniumEventHandler?
     
     public init(device: MTLDevice,
                 library: MTLLibrary,
-                queue: MTLCommandQueue,
-                eventHandler: ProsceniumEventHandler) {
+                queue: MTLCommandQueue) {
         
         self.library = library
         self.queue = queue
-        self.eventHandler = eventHandler
         
         super.init(frame: .zero,
                    device: device)
@@ -92,7 +88,9 @@ public extension Proscenium {
         
         // MARK: Render Start
         
-        //
+        render(node: scene,
+               parentTransform: matrix_identity_float4x4,
+               bounds: scene.camera.bounds)
         
         // MARK: Render End
                 
@@ -101,5 +99,37 @@ public extension Proscenium {
         buffer.present(drawable)
                 
         buffer.commit()
+    }
+}
+
+private extension Proscenium {
+    
+    func draw<N: Node>(node: N,
+                       transform: simd_float4x4) where N: HasMesh {
+        
+        //TODO: Render node
+    }
+    
+    func render(node: Node,
+                parentTransform: simd_float4x4,
+                bounds: Bounds) {
+        
+        let worldTransform = parentTransform * node.transform
+        
+        if let node = node as? (Node & HasMesh),
+           !node.isHidden {
+            
+            //TODO: visibility culling using bounds and node.volume
+            
+            draw(node: node,
+                 transform: worldTransform)
+        }
+        
+        node.children.forEach {
+            
+            render(node: $0,
+                   parentTransform: worldTransform,
+                   bounds: bounds)
+        }
     }
 }

@@ -8,7 +8,7 @@
 import Euclid
 import Metal
 
-public class Scene: Node {
+open class Scene: Node {
     
     internal(set) public var camera = Camera()
 }
