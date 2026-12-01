@@ -5,6 +5,7 @@
 //  Created by Zack Brown on 29/11/2026.
 //
 
+import Euclid
 import simd
 
 public struct Camera {
@@ -20,6 +21,15 @@ public struct Camera {
 }
 
 internal extension Camera {
+    
+    // MARK: Bounds
+    
+    var bounds: Bounds {
+        
+        //TODO: Implement bounds calculation using viewport and position?
+        .init(.zero,
+              .zero)
+    }
     
     // MARK: Matrices
     

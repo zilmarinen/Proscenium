@@ -49,3 +49,11 @@ internal extension simd_float4x4 {
                             .init(tx, ty, tz, 1.0)))
     }
 }
+
+internal extension simd_float4x4 {
+    
+    mutating func set(translation position: simd_float3) {
+        
+        columns.3 = SIMD4<Float>(position, 1.0)
+    }
+}
