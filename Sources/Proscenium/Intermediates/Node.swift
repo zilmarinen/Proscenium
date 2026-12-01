@@ -6,11 +6,19 @@
 //
 
 import Foundation
+import simd
 
-open class Node: Codable, Equatable, Hashable {
+open class Node: Codable, Equatable, Hashable, HasTransform {
+    
+    internal enum CodingKeys: CodingKey {
+        
+        case id
+    }
+    
+    internal(set) public var transform: simd_float4x4 = matrix_identity_float4x4
     
     internal(set) public weak var parent: Node?
-    internal var children: Set<Node> = []
+    internal(set) public var children: Set<Node> = []
     
     public let id: String
     
@@ -19,15 +27,36 @@ open class Node: Codable, Equatable, Hashable {
         self.id = UUID().uuidString
     }
     
-    public static func == (lhs: borrowing Node,
-                           rhs: borrowing Node) -> Bool {
+    public required init(from decoder: any Decoder) throws {
         
-        lhs.id == rhs.id
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        
+        self.id = try container.decode(String.self,
+                                       forKey: .id)
+    }
+    
+    public func encode(to encoder: any Encoder) throws {
+        
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        
+        try container.encode(id,
+                             forKey: .id)
     }
     
     open func hash(into hasher: inout Hasher) {
         
         hasher.combine(id)
+    }
+    
+    internal func updateTransform() {}
+}
+
+public extension Node {
+    
+    static func == (lhs: borrowing Node,
+                    rhs: borrowing Node) -> Bool {
+        
+        lhs.id == rhs.id
     }
 }
 
