@@ -8,17 +8,15 @@
 import Foundation
 import simd
 
-open class Node: Codable, Equatable, Hashable, HasTransform {
+@MainActor
+open class Node: Hashable, HasTransform, Sendable {
     
-    internal enum CodingKeys: CodingKey {
-        
-        case id
-    }
+    private var components: [ObjectIdentifier: any Component] = [:]
     
-    internal(set) public var transform: simd_float4x4 = matrix_identity_float4x4
+    public internal(set) var transform: simd_float4x4 = matrix_identity_float4x4
     
-    internal(set) public weak var parent: Node?
-    internal(set) public var children: Set<Node> = []
+    public internal(set) weak var parent: Node?
+    public internal(set) var children: Set<Node> = []
     
     public let id: String
     
@@ -27,34 +25,16 @@ open class Node: Codable, Equatable, Hashable, HasTransform {
         self.id = UUID().uuidString
     }
     
-    public required init(from decoder: any Decoder) throws {
-        
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        
-        self.id = try container.decode(String.self,
-                                       forKey: .id)
-    }
-    
-    public func encode(to encoder: any Encoder) throws {
-        
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        
-        try container.encode(id,
-                             forKey: .id)
-    }
-    
-    open func hash(into hasher: inout Hasher) {
+    open nonisolated func hash(into hasher: inout Hasher) {
         
         hasher.combine(id)
     }
-    
-    internal func updateTransform() {}
 }
 
 public extension Node {
     
-    static func == (lhs: borrowing Node,
-                    rhs: borrowing Node) -> Bool {
+    nonisolated static func == (lhs: Node,
+                                rhs: Node) -> Bool {
         
         lhs.id == rhs.id
     }
@@ -62,8 +42,33 @@ public extension Node {
 
 public extension Node {
     
-    func addChild(_ node: Node) {
-            
+    // MARK: Components
+    
+    func get<T: Component>(component _: T.Type) -> T? {
+        
+        let key = ObjectIdentifier(T.self)
+        
+        return components[key] as? T
+    }
+    
+    func remove<T: Component>(component _: T.Type) {
+        
+        let key = ObjectIdentifier(T.self)
+        
+        components.removeValue(forKey: key)
+    }
+    
+    func set<T: Component>(_ component: T) {
+        
+        let key = ObjectIdentifier(T.self)
+        
+        components[key] = component
+    }
+    
+    // MARK: Hierarchy
+    
+    func add(child node: Node) {
+        
         guard node.parent == nil,
               children.firstIndex(of: node) == nil else { return }
         

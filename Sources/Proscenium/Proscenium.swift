@@ -33,7 +33,9 @@ public class Proscenium: MTKView, MTKViewDelegate {
     }
     
     @available(*, unavailable)
-    required public init(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    public required init(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 }
 
 public extension Proscenium {
@@ -47,7 +49,7 @@ public extension Proscenium {
     }
     
     func hit(_ point: CGPoint) -> Hit {
-            
+        
         let scale = window?.backingScaleFactor ?? 1.0
         let viewport = scene.camera.viewport
         
@@ -68,8 +70,8 @@ public extension Proscenium {
 }
 
 public extension Proscenium {
- 
-    func mtkView(_ view: MTKView,
+    
+    func mtkView(_: MTKView,
                  drawableSizeWillChange size: CGSize) {
         
         scene.camera.viewport = .init(Float(size.width),
@@ -93,21 +95,22 @@ public extension Proscenium {
                bounds: scene.camera.bounds)
         
         // MARK: Render End
-                
+        
         encoder.endEncoding()
-                
+        
         buffer.present(drawable)
-                
+        
         buffer.commit()
     }
 }
 
 private extension Proscenium {
     
-    func draw<N: Node>(node: N,
-                       transform: simd_float4x4) where N: HasMesh {
+    func draw(node _: Node,
+              mesh _: Mesh,
+              transform _: simd_float4x4) {
         
-        //TODO: Render node
+        // TODO: Render node
     }
     
     func render(node: Node,
@@ -116,18 +119,24 @@ private extension Proscenium {
         
         let worldTransform = parentTransform * node.transform
         
-        if let node = node as? (Node & HasMesh),
-           !node.isHidden {
+        if let component = node.get(component: BoundingVolumeComponent<Triangle>.self),
+           !component.intersects(bounds) {
             
-            //TODO: visibility culling using bounds and node.volume
+            return
+        }
+        
+        if let component = node.get(component: MeshComponent.self),
+           !component.isHidden,
+           let mesh = component.mesh {
             
             draw(node: node,
+                 mesh: mesh,
                  transform: worldTransform)
         }
         
-        node.children.forEach {
+        for child in node.children {
             
-            render(node: $0,
+            render(node: child,
                    parentTransform: worldTransform,
                    bounds: bounds)
         }

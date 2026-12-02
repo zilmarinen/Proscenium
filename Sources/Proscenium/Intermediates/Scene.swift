@@ -10,5 +10,5 @@ import Metal
 
 open class Scene: Node {
     
-    internal(set) public var camera = Camera()
+    public internal(set) var camera = Camera()
 }

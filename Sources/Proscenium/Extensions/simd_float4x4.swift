@@ -16,7 +16,7 @@ internal extension simd_float4x4 {
         let f = normalize(target - eye)
         let s = normalize(cross(f, up))
         let u = cross(s, f)
-                
+        
         self.init(columns: (.init(s.x, u.x, -f.x, 0.0),
                             .init(s.y, u.y, -f.y, 0.0),
                             .init(s.z, u.z, -f.z, 0.0),
@@ -34,11 +34,11 @@ internal extension simd_float4x4 {
         let right = halfSize.x
         let bottom = -halfSize.y
         let top = halfSize.y
-                
+        
         let sx = 2.0 / (right - left)
         let sy = 2.0 / (top - bottom)
         let sz = 1.0 / (near - far)
-                
+        
         let tx = (left + right) / (left - right)
         let ty = (top + bottom) / (bottom - top)
         let tz = near / (near - far)

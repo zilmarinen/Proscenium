@@ -26,7 +26,7 @@ internal extension Camera {
     
     var bounds: Bounds {
         
-        //TODO: Implement bounds calculation using viewport and position?
+        // TODO: Implement bounds calculation using viewport and position?
         .init(.zero,
               .zero)
     }

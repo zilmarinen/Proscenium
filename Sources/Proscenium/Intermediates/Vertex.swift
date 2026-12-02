@@ -7,14 +7,14 @@
 
 import simd
 
-public struct Vertex {
+public struct Vertex: Codable {
     
     public let position: SIMD3<Float>
     public let color: SIMD4<Float>
-
+    
     public init(_ position: SIMD3<Float>,
                 _ color: SIMD4<Float>) {
-
+        
         self.position = position
         self.color = color
     }

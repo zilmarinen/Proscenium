@@ -7,12 +7,12 @@
 
 import simd
 
-public struct Mesh {
+public struct Mesh: Codable {
     
     public let vertices: [Vertex]
     
     public init(_ vertices: [Vertex]) {
-       
+        
         self.vertices = vertices
     }
 }
