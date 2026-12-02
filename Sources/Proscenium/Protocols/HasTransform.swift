@@ -7,7 +7,7 @@
 
 import simd
 
-public protocol HasTransform {
-
+public protocol HasTransform: Node {
+    
     var transform: simd_float4x4 { get }
 }

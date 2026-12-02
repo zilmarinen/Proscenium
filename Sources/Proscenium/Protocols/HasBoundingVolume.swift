@@ -7,9 +7,9 @@
 
 import Deltille
 
-public protocol HasBoundingVolume {
+public protocol HasBoundingVolume: Node {
     
     associatedtype T: Tile
     
-    var volume: T { get }
+    var boundingVolume: BoundingVolumeComponent<T> { get }
 }

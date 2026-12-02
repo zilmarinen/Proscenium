@@ -5,9 +5,7 @@
 //  Created by Zack Brown on 01/12/2026.
 //
 
-public protocol HasMesh: HasBoundingVolume {
+public protocol HasMesh: HasTransform {
     
-    var isHidden: Bool { get }
-    
-    var mesh: String { get }
+    var mesh: MeshComponent { get }
 }
