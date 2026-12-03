@@ -34,6 +34,7 @@ public class Proscenium: MTKView, MTKViewDelegate {
     
     @available(*, unavailable)
     public required init(coder _: NSCoder) {
+        
         fatalError("init(coder:) has not been implemented")
     }
 }
@@ -117,13 +118,13 @@ private extension Proscenium {
                 parentTransform: simd_float4x4,
                 bounds: Bounds) {
         
-        let worldTransform = parentTransform * node.transform
-        
         if let component = node.get(component: BoundingVolumeComponent<Triangle>.self),
            !component.intersects(bounds) {
             
             return
         }
+        
+        let worldTransform = parentTransform * node.transform.matrix
         
         if let component = node.get(component: MeshComponent.self),
            !component.isHidden,

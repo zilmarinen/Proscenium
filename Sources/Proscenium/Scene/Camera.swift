@@ -8,7 +8,7 @@
 import Euclid
 import simd
 
-public struct Camera {
+public struct Camera: Codable {
     
     internal var position: simd_float3 = .zero
     
