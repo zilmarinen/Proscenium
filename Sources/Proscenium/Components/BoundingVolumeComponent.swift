@@ -8,7 +8,9 @@
 import Deltille
 import Euclid
 
-public struct BoundingVolumeComponent<T: Tile>: Component {
+public struct BoundingVolumeComponent<T: Tile>: @MainActor Component {
+    
+    public static var componentID: String { "\(T.self)Bounds" }
     
     public let tile: T
     public let scale: Scale

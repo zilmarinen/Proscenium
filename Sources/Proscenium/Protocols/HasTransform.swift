@@ -9,5 +9,25 @@ import simd
 
 public protocol HasTransform: Node {
     
-    var transform: simd_float4x4 { get }
+    var transform: TransformComponent { get }
+}
+
+public extension HasTransform {
+    
+    var transform: TransformComponent {
+        
+        get {
+            
+            guard let component = get(component: TransformComponent.self) else {
+                
+                fatalError("Missing component for \(Self.self)")
+            }
+            
+            return component
+        }
+        set {
+            
+            self.set(newValue)
+        }
+    }
 }

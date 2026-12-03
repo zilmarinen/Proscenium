@@ -5,7 +5,9 @@
 //  Created by Zack Brown on 02/12/2026.
 //
 
-public struct SoilableComponent: Component {
+public struct SoilableComponent: @MainActor Component {
+    
+    public static let componentID: String = "Soilable"
     
     public internal(set) var isDirty: Bool = false
     
@@ -25,6 +27,8 @@ public extension SoilableComponent {
     }
     
     mutating func clean() {
+        
+        guard isDirty else { return }
         
         isDirty = false
     }

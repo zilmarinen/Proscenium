@@ -11,5 +11,25 @@ public protocol HasBoundingVolume: Node {
     
     associatedtype T: Tile
     
-    var boundingVolume: BoundingVolumeComponent<T> { get }
+    var boundingVolume: BoundingVolumeComponent<T> { get set }
+}
+
+public extension HasBoundingVolume {
+    
+    var boundingVolume: BoundingVolumeComponent<T> {
+        
+        get {
+            
+            guard let component = get(component: BoundingVolumeComponent<T>.self) else {
+                
+                fatalError("Missing component for \(Self.self)")
+            }
+            
+            return component
+        }
+        set {
+            
+            self.set(newValue)
+        }
+    }
 }

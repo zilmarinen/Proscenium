@@ -9,3 +9,23 @@ public protocol HasMesh: HasTransform {
     
     var mesh: MeshComponent { get }
 }
+
+public extension HasMesh {
+    
+    var mesh: MeshComponent {
+        
+        get {
+            
+            guard let component = get(component: MeshComponent.self) else {
+                
+                fatalError("Missing component for \(Self.self)")
+            }
+            
+            return component
+        }
+        set {
+            
+            self.set(newValue)
+        }
+    }
+}
