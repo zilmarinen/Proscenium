@@ -12,7 +12,7 @@ import simd
 open class Node: @MainActor Codable, Hashable, HasTransform, Sendable {
     
     private enum CodingKeys: CodingKey {
-     
+        
         case children
         case components
         case id
@@ -32,7 +32,7 @@ open class Node: @MainActor Codable, Hashable, HasTransform, Sendable {
         set(TransformComponent())
     }
     
-    required public init(from decoder: any Decoder) throws {
+    public required init(from decoder: any Decoder) throws {
         
         let container = try decoder.container(keyedBy: CodingKeys.self)
         
@@ -45,9 +45,9 @@ open class Node: @MainActor Codable, Hashable, HasTransform, Sendable {
         self.id = try container.decode(UUID.self,
                                        forKey: .id)
         
-        children.forEach {
+        for child in children {
             
-            $0.parent = self
+            child.parent = self
         }
     }
     
@@ -55,13 +55,13 @@ open class Node: @MainActor Codable, Hashable, HasTransform, Sendable {
         
         var container = encoder.container(keyedBy: CodingKeys.self)
         
-        try container.encode(self.children,
+        try container.encode(children,
                              forKey: .children)
         
-        try container.encode(self.components,
+        try container.encode(components,
                              forKey: .components)
         
-        try container.encode(self.id,
+        try container.encode(id,
                              forKey: .id)
     }
     
@@ -89,12 +89,12 @@ public extension Node {
         components.get(component: type)
     }
     
-    func remove<T: Component>(component type: T.Type) {
+    func remove(component type: (some Component).Type) {
         
         components.remove(component: type)
     }
     
-    func set<T: Component>(_ component: T) {
+    func set(_ component: some Component) {
         
         components.set(component)
     }

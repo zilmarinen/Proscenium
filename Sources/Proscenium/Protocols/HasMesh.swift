@@ -25,7 +25,7 @@ public extension HasMesh {
         }
         set {
             
-            self.set(newValue)
+            set(newValue)
         }
     }
 }

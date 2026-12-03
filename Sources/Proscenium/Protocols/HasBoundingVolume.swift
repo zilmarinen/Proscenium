@@ -29,7 +29,7 @@ public extension HasBoundingVolume {
         }
         set {
             
-            self.set(newValue)
+            set(newValue)
         }
     }
 }

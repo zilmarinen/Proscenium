@@ -18,10 +18,10 @@ internal class ComponentCollection: @MainActor Codable {
     
     internal init() {
         
-        components = .init()
+        self.components = .init()
     }
     
-    required internal init(from decoder: any Decoder) throws {
+    internal required init(from decoder: any Decoder) throws {
         
         var container = try decoder.unkeyedContainer()
         

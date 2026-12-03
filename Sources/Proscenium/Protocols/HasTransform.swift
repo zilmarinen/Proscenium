@@ -27,7 +27,7 @@ public extension HasTransform {
         }
         set {
             
-            self.set(newValue)
+            set(newValue)
         }
     }
 }

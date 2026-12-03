@@ -27,7 +27,7 @@ public extension IsSoilable {
         }
         set {
             
-            self.set(newValue)
+            set(newValue)
         }
     }
 }
