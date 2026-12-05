@@ -26,9 +26,18 @@ internal extension Camera {
     
     var bounds: Bounds {
         
-        // TODO: Implement bounds calculation using viewport and position?
-        .init(.zero,
-              .zero)
+        let halfSize = viewport / 2.0 / Float(lattice)
+        
+        let min = Vector(Double(position.x - halfSize.x),
+                         Double(near),
+                         Double(position.z - halfSize.y))
+        
+        let max = Vector(Double(position.x + halfSize.x),
+                         Double(far),
+                         Double(position.z + halfSize.y))
+        
+        return .init(min: min,
+                     max: max)
     }
     
     // MARK: Matrices

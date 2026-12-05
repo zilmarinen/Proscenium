@@ -156,6 +156,7 @@ public extension Proscenium {
         render(node: scene,
                parentTransform: matrix_identity_float4x4,
                bounds: scene.camera.bounds,
+               device: device,
                encoder: encoder)
         
         // MARK: Render
@@ -172,7 +173,9 @@ private extension Proscenium {
     
     func draw(node _: Node,
               mesh _: Mesh,
-              transform _: simd_float4x4) {
+              transform _: simd_float4x4,
+              device: MTLDevice,
+              encoder: MTLRenderCommandEncoder) {
         
         // TODO: Render node
     }
@@ -180,6 +183,7 @@ private extension Proscenium {
     func render(node: Node,
                 parentTransform: simd_float4x4,
                 bounds: Bounds,
+                device: MTLDevice,
                 encoder: MTLRenderCommandEncoder) {
         
         if let component = node.get(component: BoundingVolumeComponent<Triangle>.self),
@@ -196,7 +200,9 @@ private extension Proscenium {
             
             draw(node: node,
                  mesh: mesh,
-                 transform: worldTransform)
+                 transform: worldTransform,
+                 device: device,
+                 encoder: encoder)
         }
         
         for child in node.children {
@@ -204,6 +210,7 @@ private extension Proscenium {
             render(node: child,
                    parentTransform: worldTransform,
                    bounds: bounds,
+                   device: device,
                    encoder: encoder)
         }
     }
