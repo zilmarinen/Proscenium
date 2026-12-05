@@ -1,5 +1,5 @@
 //
-//  Proscenium.swift
+//  ProsceniumView.swift
 //  Proscenium
 //
 //  Created by Zack Brown on 29/11/2026.
@@ -11,15 +11,15 @@ import Euclid
 import Metal
 import MetalKit
 
-public protocol ProsceniumEventHandler: NSView {
+public protocol ProsceniumViewEventHandler: NSView {
     
-    func proscenium(didMoveFocus proscenium: Proscenium,
+    func prosceniumView(didMoveFocus view: ProsceniumView,
                     from previous: Triangle,
                     to focus: Triangle)
 }
 
 @MainActor
-open class Proscenium: MTKView, MTKViewDelegate {
+open class ProsceniumView: MTKView, MTKViewDelegate {
     
     public var drawGrid: Bool = true {
         
@@ -49,10 +49,10 @@ open class Proscenium: MTKView, MTKViewDelegate {
     private let library: MTLLibrary
     private let queue: MTLCommandQueue
     
-    private weak var eventHandler: ProsceniumEventHandler?
+    private weak var eventHandler: ProsceniumViewEventHandler?
     
     public init(_ lattice: Double = 1.0,
-                eventHandler: ProsceniumEventHandler) {
+                eventHandler: ProsceniumViewEventHandler) {
         
         do {
             
@@ -96,7 +96,7 @@ open class Proscenium: MTKView, MTKViewDelegate {
     }
 }
 
-public extension Proscenium {
+public extension ProsceniumView {
     
     // MARK: Camera
     
@@ -114,9 +114,9 @@ public extension Proscenium {
         
         if focus != previous {
             
-            eventHandler?.proscenium(didMoveFocus: self,
-                                     from: previous,
-                                     to: focus)
+            eventHandler?.prosceniumView(didMoveFocus: self,
+                                         from: previous,
+                                         to: focus)
         }
         
         becomeDirty()
@@ -155,7 +155,7 @@ public extension Proscenium {
     }
 }
 
-public extension Proscenium {
+public extension ProsceniumView {
     
     // MARK: MTKViewDelegate
     
@@ -221,7 +221,7 @@ public extension Proscenium {
     }
 }
 
-private extension Proscenium {
+private extension ProsceniumView {
     
     func draw(node: HasMesh,
               meshComponent component: MeshComponent,
@@ -240,7 +240,7 @@ private extension Proscenium {
         
         guard let buffer = (component.buffer ?? device.makeBuffer(bytes: mesh.vertices,
                                                                   length: mesh.length)) else { return }
-        print("Rendering \(node)")
+        
         node.mesh.buffer = buffer
         
         encoder.set(vertex: uniform,
