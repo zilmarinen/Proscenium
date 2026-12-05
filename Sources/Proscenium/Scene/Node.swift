@@ -9,7 +9,7 @@ import Foundation
 import simd
 
 @MainActor
-open class Node: @MainActor Codable, Hashable, HasTransform, Sendable {
+open class Node: @MainActor Codable, Hashable, HasLattice, HasTransform, Sendable {
     
     private enum CodingKeys: CodingKey {
         
@@ -29,6 +29,7 @@ open class Node: @MainActor Codable, Hashable, HasTransform, Sendable {
         
         self.id = .init()
         
+        set(LatticeComponent())
         set(TransformComponent())
     }
     
@@ -84,9 +85,27 @@ public extension Node {
     
     // MARK: Components
     
+    func children<T: Component>(with type: T.Type) -> Set<Node> {
+        
+        children.reduce(into: Set<Node>()) { result, child in
+            
+            if child.has(component: type) {
+                
+                result.insert(child)
+            }
+            
+            result.formUnion(child.children(with: type))
+        }
+    }
+    
     func get<T: Component>(component type: T.Type) -> T? {
         
         components.get(component: type)
+    }
+    
+    func has<T: Component>(component type: T.Type) -> Bool {
+     
+        components.has(component: type)
     }
     
     func remove(component type: (some Component).Type) {

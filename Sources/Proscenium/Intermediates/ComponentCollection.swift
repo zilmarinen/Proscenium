@@ -66,13 +66,16 @@ internal class ComponentCollection: @MainActor Codable {
 
 internal extension ComponentCollection {
     
-    // MARK: Components
-    
     func get<T: Component>(component _: T.Type) -> T? {
         
         let key = ObjectIdentifier(T.self)
         
         return components[key] as? T
+    }
+    
+    func has<T: Component>(component type: T.Type) -> Bool {
+        
+        get(component: type) != nil
     }
     
     func remove<T: Component>(component _: T.Type) {

@@ -9,7 +9,7 @@ import simd
 
 public class TransformComponent: @MainActor Component {
     
-    public static var componentID: String { "Transform" }
+    public static let componentID: String = "Transform"
     
     public var position: SIMD3<Float>
     
