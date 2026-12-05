@@ -32,6 +32,10 @@ public extension HasLattice {
                 guard let component = child.get(component: LatticeComponent.self) else { continue }
                 
                 component.lattice = newValue.lattice
+                
+                guard let node = child as? IsSoilable else { continue }
+                
+                node.soilable.becomeDirty()
             }
         }
     }
