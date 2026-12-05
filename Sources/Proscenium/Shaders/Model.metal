@@ -14,8 +14,7 @@
 
 vertex VertexOut modelVertex(VertexIn in [[stage_in]],
                              constant FrameUniform &frame [[buffer(0)]],
-                             constant ObjectUniform &object [[buffer(1)]],
-                             constant float &lattice [[buffer(3)]]) {
+                             constant ObjectUniform &object [[buffer(1)]]) {
     
     float4 world = object.model * float4(in.position, 1.0);
     

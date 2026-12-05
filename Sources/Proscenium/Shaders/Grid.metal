@@ -117,23 +117,21 @@ vertex GridVertex gridVertex(uint id [[vertex_id]]) {
 // MARK: Grid Fragment
 
 fragment float4 gridFragment(GridVertex in [[stage_in]],
-                             constant FrameUniform &frame [[buffer(0)]],
-                             constant float &lattice [[buffer(3)]],
-                             constant float &drawGrid [[buffer(4)]]) {
+                             constant FrameUniform &frame [[buffer(0)]]) {
     
     float4 world = frame.inverseViewProjection * float4(in.clip.xyz / in.clip.w, 1.0);
     
-    if (drawGrid < 0.5) {
+    if (frame.drawGrid < 0.5) {
             
         return background;
     }
     
     float tile = grid(world.xz,
-                      lattice);
+                      frame.lattice);
     float chunk = grid(world.xz,
-                       lattice * 4.0);
+                       frame.lattice * 4.0);
     float region = grid(world.xz,
-                        lattice * 16.0);
+                        frame.lattice * 16.0);
     
     float4 color = background;
 

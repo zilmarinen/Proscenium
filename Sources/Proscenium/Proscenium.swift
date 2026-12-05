@@ -11,22 +11,48 @@ import Euclid
 import Metal
 import MetalKit
 
+public protocol ProsceniumEventHandler: NSView {
+    
+    func proscenium(didMoveFocus proscenium: Proscenium,
+                    from previous: Triangle,
+                    to focus: Triangle)
+}
+
 @MainActor
-public class Proscenium: MTKView, MTKViewDelegate {
+open class Proscenium: MTKView, MTKViewDelegate {
     
-    public var drawGrid: Bool = true
+    public var drawGrid: Bool = true {
+        
+        didSet {
+            
+            frameUniform.drawGrid = drawGrid ? 1.0 : 0.0
+            
+            becomeDirty()
+        }
+    }
     
-    public let scene = Scene()
+    public var scene: Scene {
+        
+        didSet {
+            
+            becomeDirty()
+        }
+    }
     
     private let gridPipeline: MTLRenderPipelineState
     private let modelPipeline: MTLRenderPipelineState
     
     private let depthStencil: MTLDepthStencilState
     
+    private var frameUniform = FrameUniform()
+    
     private let library: MTLLibrary
     private let queue: MTLCommandQueue
     
-    public init() {
+    private weak var eventHandler: ProsceniumEventHandler?
+    
+    public init(_ lattice: Double = 1.0,
+                eventHandler: ProsceniumEventHandler) {
         
         do {
             
@@ -37,6 +63,8 @@ public class Proscenium: MTKView, MTKViewDelegate {
             
             let library = try device.makeDefaultLibrary(bundle: .module)
             
+            self.eventHandler = eventHandler
+            
             self.library = library
             self.queue = queue
             self.depthStencil = depthStencil
@@ -45,6 +73,8 @@ public class Proscenium: MTKView, MTKViewDelegate {
                                                                                      library))
             self.modelPipeline = try device.makeRenderPipelineState(descriptor: .init(.model,
                                                                                       library))
+            
+            self.scene = .init(lattice)
             
             super.init(frame: .zero,
                        device: device)
@@ -68,13 +98,31 @@ public class Proscenium: MTKView, MTKViewDelegate {
 
 public extension Proscenium {
     
-    func becomeDirty() {
+    // MARK: Camera
+    
+    func pan(camera delta: CGPoint) {
         
-        guard enableSetNeedsDisplay,
-              !needsDisplay else { return }
+        let previous = scene.camera.region
         
-        setNeedsDisplay(bounds)
+        let lattice = Float(scene.lattice.lattice)
+        
+        scene.camera.transform.position -= .init(x: Float(delta.x) / lattice,
+                                                 y: 0.0,
+                                                 z: Float(delta.y) / lattice)
+        
+        let focus = scene.camera.region
+        
+        if focus != previous {
+            
+            eventHandler?.proscenium(didMoveFocus: self,
+                                     from: previous,
+                                     to: focus)
+        }
+        
+        becomeDirty()
     }
+    
+    // MARK: Hit Test
     
     func hit(_ point: CGPoint) -> Hit {
         
@@ -93,11 +141,23 @@ public extension Proscenium {
         return .init(.init(Double(world.x),
                            0.0,
                            Double(world.z)),
-                     Double(scene.camera.lattice))
+                     Double(scene.camera.lattice.lattice))
+    }
+    
+    // MARK: Rendering
+    
+    func becomeDirty() {
+        
+        guard enableSetNeedsDisplay,
+              !needsDisplay else { return }
+        
+        setNeedsDisplay(bounds)
     }
 }
 
 public extension Proscenium {
+    
+    // MARK: MTKViewDelegate
     
     func mtkView(_: MTKView,
                  drawableSizeWillChange size: CGSize) {
@@ -120,21 +180,16 @@ public extension Proscenium {
         
         let viewProjection = scene.camera.viewProjection
         
-        let uniform = FrameUniform(viewProjection: viewProjection,
-                                   inverseViewProjection: viewProjection.inverse)
+        frameUniform.lattice = .init(scene.lattice.lattice)
+        frameUniform.viewProjection = viewProjection
+        frameUniform.inverseViewProjection = viewProjection.inverse
         
         // MARK: Grid
         
         encoder.setRenderPipelineState(gridPipeline)
         
-        encoder.set(fragment: uniform,
+        encoder.set(fragment: frameUniform,
                     index: .frame)
-        
-        encoder.set(fragment: Float(scene.lattice.lattice),
-                    index: .lattice)
-        
-        encoder.set(fragment: Float(drawGrid ? 1.0 : 0.0),
-                    index: .showGrid)
         
         encoder.drawPrimitives(type: .triangle,
                                vertexStart: 0,
@@ -145,11 +200,8 @@ public extension Proscenium {
         encoder.setRenderPipelineState(modelPipeline)
         encoder.setDepthStencilState(depthStencil)
         
-        encoder.set(fragment: uniform,
+        encoder.set(vertex: frameUniform,
                     index: .frame)
-        
-        encoder.set(fragment: Float(scene.lattice.lattice),
-                    index: .lattice)
         
         scene.update()
         
@@ -188,7 +240,7 @@ private extension Proscenium {
         
         guard let buffer = (component.buffer ?? device.makeBuffer(bytes: mesh.vertices,
                                                                   length: mesh.length)) else { return }
-        
+        print("Rendering \(node)")
         node.mesh.buffer = buffer
         
         encoder.set(vertex: uniform,

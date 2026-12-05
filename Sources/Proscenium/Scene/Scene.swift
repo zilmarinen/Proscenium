@@ -10,9 +10,22 @@ import Metal
 
 open class Scene: Node {
     
-    public internal(set) var camera = Camera()
+    internal let camera = Camera()
     
     private var systems = SystemQueue()
+    
+    public override init(_ lattice: Double = 1.0) {
+        
+        super.init(lattice)
+        
+        add(child: camera)
+    }
+    
+    @available(*, unavailable)
+    public required init(from decoder: any Decoder) throws {
+        
+        try super.init(from: decoder)
+    }
 }
 
 public extension Scene {

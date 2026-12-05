@@ -22,6 +22,9 @@ struct FragmentIn {
 
 struct FrameUniform {
     
+    float lattice;
+    float drawGrid;
+    
     float4x4 viewProjection;
     
     float4x4 inverseViewProjection;
