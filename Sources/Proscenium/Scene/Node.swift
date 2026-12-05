@@ -104,7 +104,7 @@ public extension Node {
     }
     
     func has<T: Component>(component type: T.Type) -> Bool {
-     
+        
         components.has(component: type)
     }
     

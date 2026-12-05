@@ -37,8 +37,5 @@ public extension Scene {
 
 internal extension Scene {
     
-    func update() {
-        
-        
-    }
+    func update() {}
 }

@@ -35,15 +35,15 @@ internal extension MTLRenderPipelineDescriptor {
             guard self == .model else { return nil }
             
             let descriptor = MTLVertexDescriptor()
-                
+            
             descriptor.attributes[0].format = .float3
             descriptor.attributes[0].bufferIndex = 2
             descriptor.attributes[0].offset = 0
-                
+            
             descriptor.attributes[1].format = .float4
             descriptor.attributes[1].bufferIndex = 2
             descriptor.attributes[1].offset = MemoryLayout<Float>.stride * 4
-                
+            
             descriptor.layouts[2].stride = MemoryLayout<Vertex>.stride
             
             return descriptor

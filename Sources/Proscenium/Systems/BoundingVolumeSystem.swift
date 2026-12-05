@@ -40,12 +40,12 @@ internal extension BoundingVolumeSystem {
             
         case .tile:
             
-            //tiles are in world space
+            // tiles are in world space
             return tile.vertex.vector(lattice)
             
         case .chunk:
             
-            //chunks are parented to the region
+            // chunks are parented to the region
             let origin = tile.transpose(scale,
                                         .tile)
             
@@ -58,11 +58,11 @@ internal extension BoundingVolumeSystem {
             return origin.vertex.vector(lattice) - offset.vertex.vector(lattice)
             
         case .region:
-                
-            //regions are in world space
+            
+            // regions are in world space
             let origin = tile.transpose(scale,
                                         .tile)
-                
+            
             return origin.vertex.vector(lattice)
         }
     }

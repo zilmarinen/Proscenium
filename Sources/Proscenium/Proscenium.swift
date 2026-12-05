@@ -48,8 +48,7 @@ public class Proscenium: MTKView, MTKViewDelegate {
             
             super.init(frame: .zero,
                        device: device)
-        }
-        catch {
+        } catch {
             
             fatalError("Error initialising Metal: \(error)")
         }
@@ -125,7 +124,7 @@ public extension Proscenium {
                                  inverseViewProjection: viewProjection.inverse)
         
         // MARK: Grid
-                
+        
         encoder.setRenderPipelineState(gridPipeline)
         
         encoder.set(fragment: frame,
