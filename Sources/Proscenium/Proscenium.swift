@@ -14,22 +14,50 @@ import MetalKit
 @MainActor
 public class Proscenium: MTKView, MTKViewDelegate {
     
+    public var drawGrid: Bool = true
+    
     public let scene = Scene()
+    
+    private let gridPipeline: MTLRenderPipelineState
+    private let modelPipeline: MTLRenderPipelineState
+    
+    private let depthStencil: MTLDepthStencilState
     
     private let library: MTLLibrary
     private let queue: MTLCommandQueue
     
-    public init(device: MTLDevice,
-                library: MTLLibrary,
-                queue: MTLCommandQueue) {
+    public init() {
         
-        self.library = library
-        self.queue = queue
-        
-        super.init(frame: .zero,
-                   device: device)
+        do {
+            
+            guard let device = MTLCreateSystemDefaultDevice(),
+                  let queue = device.makeCommandQueue(),
+                  let depthStencil = device.makeDepthStencilState(descriptor: .init(depthCompare: .less,
+                                                                                    depthWrite: true)) else { throw CocoaError(.featureUnsupported) }
+            
+            let library = try device.makeDefaultLibrary(bundle: .module)
+            
+            self.library = library
+            self.queue = queue
+            self.depthStencil = depthStencil
+            
+            self.gridPipeline = try device.makeRenderPipelineState(descriptor: .init(.grid,
+                                                                                     library))
+            self.modelPipeline = try device.makeRenderPipelineState(descriptor: .init(.model,
+                                                                                      library))
+            
+            super.init(frame: .zero,
+                       device: device)
+        }
+        catch {
+            
+            fatalError("Error initialising Metal: \(error)")
+        }
         
         delegate = self
+        depthStencilPixelFormat = .depth32Float
+        enableSetNeedsDisplay = true
+        isPaused = true
     }
     
     @available(*, unavailable)
@@ -89,13 +117,49 @@ public extension Proscenium {
               let drawable = view.currentDrawable,
               let encoder = buffer.makeRenderCommandEncoder(descriptor: descriptor) else { return }
         
-        // MARK: Render Start
+        // MARK: Frame Uniforms
+        
+        let viewProjection = scene.camera.viewProjection
+        
+        let frame = FrameUniform(viewProjection: viewProjection,
+                                 inverseViewProjection: viewProjection.inverse)
+        
+        // MARK: Grid
+                
+        encoder.setRenderPipelineState(gridPipeline)
+        
+        encoder.set(fragment: frame,
+                    index: .frame)
+        
+        encoder.set(fragment: Float(scene.lattice.lattice),
+                    index: .lattice)
+        
+        encoder.set(fragment: Float(drawGrid ? 1.0 : 0.0),
+                    index: .showGrid)
+        
+        encoder.drawPrimitives(type: .triangle,
+                               vertexStart: 0,
+                               vertexCount: 3)
+        
+        // MARK: Scene
+        
+        encoder.setRenderPipelineState(modelPipeline)
+        encoder.setDepthStencilState(depthStencil)
+        
+        encoder.set(fragment: frame,
+                    index: .frame)
+        
+        encoder.set(fragment: Float(scene.lattice.lattice),
+                    index: .lattice)
+        
+        scene.update()
         
         render(node: scene,
                parentTransform: matrix_identity_float4x4,
-               bounds: scene.camera.bounds)
+               bounds: scene.camera.bounds,
+               encoder: encoder)
         
-        // MARK: Render End
+        // MARK: Render
         
         encoder.endEncoding()
         
@@ -116,7 +180,8 @@ private extension Proscenium {
     
     func render(node: Node,
                 parentTransform: simd_float4x4,
-                bounds: Bounds) {
+                bounds: Bounds,
+                encoder: MTLRenderCommandEncoder) {
         
         if let component = node.get(component: BoundingVolumeComponent<Triangle>.self),
            !component.intersects(bounds) {
@@ -139,7 +204,8 @@ private extension Proscenium {
             
             render(node: child,
                    parentTransform: worldTransform,
-                   bounds: bounds)
+                   bounds: bounds,
+                   encoder: encoder)
         }
     }
 }
