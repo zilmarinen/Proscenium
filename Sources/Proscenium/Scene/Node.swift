@@ -25,11 +25,11 @@ open class Node: @MainActor Codable, Hashable, HasLattice, HasTransform, Sendabl
     
     public let id: UUID
     
-    public init() {
+    public init(_ lattice: Double = 1.0) {
         
         self.id = .init()
         
-        set(LatticeComponent())
+        set(LatticeComponent(lattice))
         set(TransformComponent())
     }
     
