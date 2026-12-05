@@ -126,6 +126,7 @@ public extension Node {
               children.firstIndex(of: node) == nil else { return }
         
         node.parent = self
+        node.lattice = lattice
         
         children.insert(node)
     }

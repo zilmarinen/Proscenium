@@ -9,7 +9,7 @@ public class LatticeComponent: @MainActor Component {
     
     public static let componentID: String = "Lattice"
     
-    public var lattice: Double
+    public let lattice: Double
     
     public init(_ lattice: Double = 1.0) {
         

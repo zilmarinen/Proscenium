@@ -29,9 +29,7 @@ public extension HasLattice {
             
             for child in children {
                 
-                guard let component = child.get(component: LatticeComponent.self) else { continue }
-                
-                component.lattice = newValue.lattice
+                child.lattice = newValue
                 
                 guard let node = child as? IsSoilable else { continue }
                 
