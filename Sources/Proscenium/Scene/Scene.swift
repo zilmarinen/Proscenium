@@ -10,11 +10,13 @@ import Metal
 
 open class Scene: Node {
     
-    internal let camera = Camera()
+    internal let camera: Camera
     
     private var systems = SystemQueue()
     
     public override init(_ lattice: Double = 1.0) {
+        
+        self.camera = .init(lattice)
         
         super.init(lattice)
         
@@ -24,7 +26,7 @@ open class Scene: Node {
     @available(*, unavailable)
     public required init(from decoder: any Decoder) throws {
         
-        try super.init(from: decoder)
+        fatalError("init(decoder:) has not been implemented")
     }
 }
 
