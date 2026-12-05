@@ -37,5 +37,11 @@ public extension Scene {
 
 internal extension Scene {
     
-    func update() {}
+    func update() {
+        
+        for (_, system) in systems.systems {
+            
+            system.update(scene: self)
+        }
+    }
 }

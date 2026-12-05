@@ -120,14 +120,14 @@ public extension Proscenium {
         
         let viewProjection = scene.camera.viewProjection
         
-        let frame = FrameUniform(viewProjection: viewProjection,
-                                 inverseViewProjection: viewProjection.inverse)
+        let uniform = FrameUniform(viewProjection: viewProjection,
+                                   inverseViewProjection: viewProjection.inverse)
         
         // MARK: Grid
         
         encoder.setRenderPipelineState(gridPipeline)
         
-        encoder.set(fragment: frame,
+        encoder.set(fragment: uniform,
                     index: .frame)
         
         encoder.set(fragment: Float(scene.lattice.lattice),
@@ -145,7 +145,7 @@ public extension Proscenium {
         encoder.setRenderPipelineState(modelPipeline)
         encoder.setDepthStencilState(depthStencil)
         
-        encoder.set(fragment: frame,
+        encoder.set(fragment: uniform,
                     index: .frame)
         
         encoder.set(fragment: Float(scene.lattice.lattice),
@@ -171,13 +171,35 @@ public extension Proscenium {
 
 private extension Proscenium {
     
-    func draw(node _: Node,
-              mesh _: Mesh,
-              transform _: simd_float4x4,
+    func draw(node: HasMesh,
+              meshComponent component: MeshComponent,
+              transform: simd_float4x4,
               device: MTLDevice,
               encoder: MTLRenderCommandEncoder) {
         
-        // TODO: Render node
+        guard let mesh = component.mesh,
+              !mesh.isEmpty else { return }
+        
+        // MARK: Object Uniforms
+        
+        let uniform = ObjectUniform(model: transform)
+        
+        // MARK: Model
+        
+        guard let buffer = (component.buffer ?? device.makeBuffer(bytes: mesh.vertices,
+                                                                  length: mesh.length)) else { return }
+        
+        node.mesh.buffer = buffer
+        
+        encoder.set(vertex: uniform,
+                    index: .model)
+        
+        encoder.set(vertex: buffer,
+                    index: .mesh)
+     
+        encoder.drawPrimitives(type: .triangle,
+                               vertexStart: 0,
+                               vertexCount: mesh.vertexCount)
     }
     
     func render(node: Node,
@@ -195,11 +217,11 @@ private extension Proscenium {
         let worldTransform = parentTransform * node.transform.matrix
         
         if let component = node.get(component: MeshComponent.self),
-           !component.isHidden,
-           let mesh = component.mesh {
+           let node = node as? HasMesh,
+           !component.isHidden {
             
             draw(node: node,
-                 mesh: mesh,
+                 meshComponent: component,
                  transform: worldTransform,
                  device: device,
                  encoder: encoder)

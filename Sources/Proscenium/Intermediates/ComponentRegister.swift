@@ -16,7 +16,8 @@ internal struct ComponentRegister {
         BoundingVolumeComponent<Triangle>.componentID : BoundingVolumeComponent<Triangle>.self,
         MeshComponent.componentID : MeshComponent.self,
         SoilableComponent.componentID : SoilableComponent.self,
-        TransformComponent.componentID : TransformComponent.self]
+        TransformComponent.componentID : TransformComponent.self
+    ]
 }
 
 internal extension ComponentRegister {

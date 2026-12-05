@@ -12,7 +12,8 @@ internal class SystemQueue {
     
     internal private(set) var systems: [ObjectIdentifier: any System] = [
         
-        ObjectIdentifier(BoundingVolumeSystem<Triangle>.self) : BoundingVolumeSystem<Triangle>()]
+        ObjectIdentifier(BoundingVolumeSystem<Triangle>.self) : BoundingVolumeSystem<Triangle>()
+    ]
 }
 
 internal extension SystemQueue {
