@@ -17,6 +17,9 @@ internal struct ComponentRegister {
         MeshComponent.componentID : MeshComponent.self,
         SoilableComponent.componentID : SoilableComponent.self,
         TransformComponent.componentID : TransformComponent.self]
+}
+
+internal extension ComponentRegister {
 
     static func register<T: Component>(component type: T.Type) {
         

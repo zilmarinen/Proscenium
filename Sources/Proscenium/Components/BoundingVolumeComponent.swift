@@ -14,15 +14,12 @@ public struct BoundingVolumeComponent<T: Tile>: @MainActor Component {
     
     public let tile: T
     public let scale: Scale
-    public var lattice: Double
     
     public init(_ tile: T,
-                _ scale: Scale,
-                _ lattice: Double) {
+                _ scale: Scale) {
         
         self.tile = tile
         self.scale = scale
-        self.lattice = lattice
     }
 }
 

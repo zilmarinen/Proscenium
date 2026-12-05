@@ -13,4 +13,5 @@ let package = Package(name: "Proscenium",
                                               branch: "main")],
                       targets: [.target(name: "Proscenium",
                                         dependencies: ["Deltille",
-                                                       "Euclid"])])
+                                                       "Euclid"],
+                                        resources: [.process("Shaders")])])
